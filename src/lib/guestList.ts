@@ -1,0 +1,39 @@
+import { addDoc, collection, deleteDoc, doc, onSnapshot } from 'firebase/firestore';
+import { firestore } from './firebase';
+import type { GuestListEntry } from '../types/wedding';
+
+const GUEST_LIST_COLLECTION = collection(firestore, 'guestList');
+
+export function subscribeToGuestList(
+  onChange: (entries: GuestListEntry[]) => void,
+  onError?: (error: unknown) => void,
+) {
+  return onSnapshot(
+    GUEST_LIST_COLLECTION,
+    (snapshot) => {
+      onChange(
+        snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...(docSnap.data() as Omit<GuestListEntry, 'id'>) })),
+      );
+    },
+    onError,
+  );
+}
+
+export async function addGuestListEntry(firstName: string, lastName: string): Promise<void> {
+  await addDoc(GUEST_LIST_COLLECTION, { firstName: firstName.trim(), lastName: lastName.trim() });
+}
+
+export async function removeGuestListEntry(id: string): Promise<void> {
+  await deleteDoc(doc(firestore, 'guestList', id));
+}
+
+export function isNameOnGuestList(
+  entries: GuestListEntry[],
+  firstName: string,
+  lastName: string,
+): boolean {
+  const normalize = (value: string) => value.trim().toLowerCase();
+  return entries.some(
+    (entry) => normalize(entry.firstName) === normalize(firstName) && normalize(entry.lastName) === normalize(lastName),
+  );
+}
