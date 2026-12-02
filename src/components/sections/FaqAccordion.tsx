@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { palette, radii, spacing, fontSizes } from '../../theme';
+import { useTheme } from '../../context/ThemeContext';
+import { radii, spacing, fontSizes } from '../../theme';
 import type { FaqItem } from '../../types/wedding';
 
 export default function FaqAccordion({ faqs }: { faqs: FaqItem[] }) {
+  const theme = useTheme();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   if (faqs.length === 0) return null;
@@ -15,14 +17,14 @@ export default function FaqAccordion({ faqs }: { faqs: FaqItem[] }) {
         return (
           <Pressable
             key={faq.question}
-            style={styles.item}
+            style={[styles.item, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
             onPress={() => setOpenIndex(open ? null : index)}
           >
             <View style={styles.questionRow}>
-              <Text style={styles.question}>{faq.question}</Text>
-              <Text style={styles.chevron}>{open ? '−' : '+'}</Text>
+              <Text style={[styles.question, { color: theme.colors.ink }]}>{faq.question}</Text>
+              <Text style={[styles.chevron, { color: theme.colors.inkMuted }]}>{open ? '−' : '+'}</Text>
             </View>
-            {open && <Text style={styles.answer}>{faq.answer}</Text>}
+            {open && <Text style={[styles.answer, { color: theme.colors.inkMuted }]}>{faq.answer}</Text>}
           </Pressable>
         );
       })}
@@ -36,10 +38,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   item: {
-    backgroundColor: palette.surface,
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: palette.border,
     padding: spacing.md,
   },
   questionRow: {
@@ -51,17 +51,14 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: fontSizes.md,
     fontWeight: '600',
-    color: palette.ink,
     paddingRight: spacing.sm,
   },
   chevron: {
     fontSize: fontSizes.lg,
-    color: palette.inkMuted,
   },
   answer: {
     marginTop: spacing.sm,
     fontSize: fontSizes.sm,
-    color: palette.inkMuted,
     lineHeight: 20,
   },
 });

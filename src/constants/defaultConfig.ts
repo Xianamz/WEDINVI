@@ -8,7 +8,12 @@ export const DEFAULT_WEDDING_CONFIG: WeddingConfig = {
   location: 'Manila, PH',
   hashtag: '#JuanAndMariaForever',
   scriptureVerse: '"So they are no longer two, but one flesh." — Matthew 19:6',
-  accentColor: '#B5654A',
+  theme: {
+    primaryColor: '#B5654A',
+    backgroundColor: '#FFFBF6',
+    textColor: '#3A2E28',
+    fontFamily: 'system',
+  },
 
   backgroundImageUrl: '',
   backgroundMusicUrl: '',

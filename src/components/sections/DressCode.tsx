@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { palette, radii, spacing, fontSizes } from '../../theme';
+import { useTheme } from '../../context/ThemeContext';
+import { radii, spacing, fontSizes } from '../../theme';
 import type { DressCodeInfo } from '../../types/wedding';
 
 interface DressCodeProps {
@@ -8,13 +9,14 @@ interface DressCodeProps {
 }
 
 export default function DressCode({ dressCode }: DressCodeProps) {
+  const theme = useTheme();
   return (
     <View style={styles.container}>
-      <Text style={styles.description}>{dressCode.description}</Text>
+      <Text style={[styles.description, { color: theme.colors.ink }]}>{dressCode.description}</Text>
       {dressCode.swatches.length > 0 && (
         <View style={styles.swatchRow}>
           {dressCode.swatches.map((color) => (
-            <View key={color} style={[styles.swatch, { backgroundColor: color }]} />
+            <View key={color} style={[styles.swatch, { backgroundColor: color, borderColor: theme.colors.border }]} />
           ))}
         </View>
       )}
@@ -29,7 +31,6 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: fontSizes.md,
-    color: palette.ink,
     textAlign: 'center',
     lineHeight: 22,
     marginBottom: spacing.md,
@@ -43,6 +44,5 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: palette.border,
   },
 });

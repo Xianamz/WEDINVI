@@ -3,7 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import { signOutAdmin } from '../../lib/auth';
 import { subscribeToRsvps } from '../../lib/rsvp';
-import { palette, radii, spacing, fontSizes } from '../../theme';
+import { useTheme } from '../../context/ThemeContext';
+import { radii, spacing, fontSizes } from '../../theme';
 import type { RsvpResponse } from '../../types/wedding';
 
 const LINKS: { href: '/admin/edit-details' | '/admin/edit-media' | '/admin/responses'; title: string; description: string }[] = [
@@ -14,17 +15,18 @@ const LINKS: { href: '/admin/edit-details' | '/admin/edit-media' | '/admin/respo
   },
   {
     href: '/admin/edit-media',
-    title: 'Edit Media',
-    description: 'Background, photos, video, music, and section transitions',
+    title: 'Edit Media & Theme',
+    description: 'Background, photos, video, music, colors, fonts, and section transitions',
   },
   {
     href: '/admin/responses',
     title: 'RSVP Responses',
-    description: 'View attendance, messages, and assign tables',
+    description: 'View attendance, messages, guest list links, and assign tables',
   },
 ];
 
 export default function AdminDashboard() {
+  const theme = useTheme();
   const [responses, setResponses] = useState<RsvpResponse[]>([]);
 
   useEffect(() => subscribeToRsvps(setResponses, () => setResponses([])), []);
@@ -33,41 +35,41 @@ export default function AdminDashboard() {
   const declined = responses.filter((r) => !r.attending).length;
 
   return (
-    <ScrollView style={styles.flex} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.flex, { backgroundColor: theme.colors.background }]} contentContainerStyle={styles.content}>
       <View style={styles.headerRow}>
-        <Text style={styles.title}>Admin Dashboard</Text>
+        <Text style={[styles.title, { color: theme.colors.ink }]}>Admin Dashboard</Text>
         <Pressable onPress={signOutAdmin}>
-          <Text style={styles.signOut}>Sign Out</Text>
+          <Text style={[styles.signOut, { color: theme.colors.danger }]}>Sign Out</Text>
         </Pressable>
       </View>
 
       <View style={styles.statsRow}>
-        <View style={styles.statBox}>
-          <Text style={styles.statValue}>{responses.length}</Text>
-          <Text style={styles.statLabel}>Responses</Text>
+        <View style={[styles.statBox, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+          <Text style={[styles.statValue, { color: theme.colors.ink }]}>{responses.length}</Text>
+          <Text style={[styles.statLabel, { color: theme.colors.inkMuted }]}>Responses</Text>
         </View>
-        <View style={styles.statBox}>
-          <Text style={styles.statValue}>{attending}</Text>
-          <Text style={styles.statLabel}>Attending</Text>
+        <View style={[styles.statBox, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+          <Text style={[styles.statValue, { color: theme.colors.ink }]}>{attending}</Text>
+          <Text style={[styles.statLabel, { color: theme.colors.inkMuted }]}>Attending</Text>
         </View>
-        <View style={styles.statBox}>
-          <Text style={styles.statValue}>{declined}</Text>
-          <Text style={styles.statLabel}>Declined</Text>
+        <View style={[styles.statBox, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+          <Text style={[styles.statValue, { color: theme.colors.ink }]}>{declined}</Text>
+          <Text style={[styles.statLabel, { color: theme.colors.inkMuted }]}>Declined</Text>
         </View>
       </View>
 
       {LINKS.map((link) => (
         <Link key={link.href} href={link.href} asChild>
-          <Pressable style={styles.card}>
-            <Text style={styles.cardTitle}>{link.title}</Text>
-            <Text style={styles.cardDescription}>{link.description}</Text>
+          <Pressable style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+            <Text style={[styles.cardTitle, { color: theme.colors.ink }]}>{link.title}</Text>
+            <Text style={[styles.cardDescription, { color: theme.colors.inkMuted }]}>{link.description}</Text>
           </Pressable>
         </Link>
       ))}
 
       <Link href="/invitation" asChild>
         <Pressable style={styles.previewLink}>
-          <Text style={styles.previewLinkText}>Preview Invitation →</Text>
+          <Text style={[styles.previewLinkText, { color: theme.colors.ink }]}>Preview Invitation →</Text>
         </Pressable>
       </Link>
     </ScrollView>
@@ -77,7 +79,6 @@ export default function AdminDashboard() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: palette.background,
   },
   content: {
     padding: spacing.lg,
@@ -92,11 +93,9 @@ const styles = StyleSheet.create({
   title: {
     fontSize: fontSizes.xl,
     fontWeight: '700',
-    color: palette.ink,
   },
   signOut: {
     fontSize: fontSizes.sm,
-    color: palette.danger,
   },
   statsRow: {
     flexDirection: 'row',
@@ -105,40 +104,32 @@ const styles = StyleSheet.create({
   },
   statBox: {
     flex: 1,
-    backgroundColor: palette.surface,
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: palette.border,
     alignItems: 'center',
     paddingVertical: spacing.md,
   },
   statValue: {
     fontSize: fontSizes.xl,
     fontWeight: '700',
-    color: palette.ink,
   },
   statLabel: {
     fontSize: fontSizes.xs,
-    color: palette.inkMuted,
     marginTop: 2,
   },
   card: {
-    backgroundColor: palette.surface,
     borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: palette.border,
     padding: spacing.md,
     marginBottom: spacing.sm,
   },
   cardTitle: {
     fontSize: fontSizes.md,
     fontWeight: '700',
-    color: palette.ink,
     marginBottom: 2,
   },
   cardDescription: {
     fontSize: fontSizes.sm,
-    color: palette.inkMuted,
   },
   previewLink: {
     marginTop: spacing.md,
@@ -147,7 +138,6 @@ const styles = StyleSheet.create({
   },
   previewLinkText: {
     fontSize: fontSizes.sm,
-    color: palette.ink,
     fontWeight: '600',
   },
 });

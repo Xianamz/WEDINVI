@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { palette, radii, spacing } from '../../theme';
+import { useTheme } from '../../context/ThemeContext';
+import { radii, spacing } from '../../theme';
 
 interface VideoPlayerProps {
   videoUrl: string;
 }
 
 export default function VideoPlayer({ videoUrl }: VideoPlayerProps) {
+  const theme = useTheme();
   const [muted, setMuted] = useState(true);
   const player = useVideoPlayer(videoUrl, (instance) => {
     instance.loop = true;
@@ -26,9 +28,9 @@ export default function VideoPlayer({ videoUrl }: VideoPlayerProps) {
   };
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, { backgroundColor: theme.colors.ink }]}>
       <VideoView style={styles.video} player={player} nativeControls={false} contentFit="cover" />
-      <Pressable style={styles.muteButton} onPress={toggleMute} hitSlop={10}>
+      <Pressable style={[styles.muteButton, { backgroundColor: theme.colors.overlay }]} onPress={toggleMute} hitSlop={10}>
         <Text style={styles.muteIcon}>{muted ? '🔇' : '🔊'}</Text>
       </Pressable>
     </View>
@@ -41,7 +43,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     overflow: 'hidden',
     aspectRatio: 16 / 9,
-    backgroundColor: palette.ink,
   },
   video: {
     width: '100%',
@@ -51,7 +52,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: spacing.md,
     bottom: spacing.md,
-    backgroundColor: palette.overlay,
     borderRadius: radii.pill,
     width: 40,
     height: 40,

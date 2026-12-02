@@ -1,13 +1,15 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { palette, spacing } from '../../theme';
+import { useTheme } from '../../context/ThemeContext';
+import { spacing } from '../../theme';
 
 export default function SectionDivider() {
+  const theme = useTheme();
   return (
     <View style={styles.row}>
-      <View style={styles.line} />
-      <Text style={styles.flower}>❀</Text>
-      <View style={styles.line} />
+      <View style={[styles.line, { backgroundColor: theme.colors.border }]} />
+      <Text style={[styles.flower, { color: theme.colors.inkMuted }]}>❀</Text>
+      <View style={[styles.line, { backgroundColor: theme.colors.border }]} />
     </View>
   );
 }
@@ -22,11 +24,9 @@ const styles = StyleSheet.create({
   line: {
     flex: 1,
     height: 1,
-    backgroundColor: palette.border,
   },
   flower: {
     marginHorizontal: spacing.sm,
-    color: palette.inkMuted,
     fontSize: 16,
   },
 });

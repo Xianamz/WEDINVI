@@ -1,14 +1,5 @@
-export const palette = {
-  background: '#FFFBF6',
-  surface: '#FFFFFF',
-  ink: '#3A2E28',
-  inkMuted: '#8A7B72',
-  border: '#EADFD4',
-  overlay: 'rgba(58, 46, 40, 0.55)',
-  success: '#5C7A5A',
-  danger: '#B4453E',
-};
-
+// Colors are themeable at runtime - see src/context/ThemeContext.tsx's useTheme() hook.
+// This file only holds layout constants that are NOT admin-customizable.
 export const spacing = {
   xs: 4,
   sm: 8,

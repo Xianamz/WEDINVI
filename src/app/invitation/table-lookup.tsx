@@ -2,20 +2,24 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import TableLookup from '../../components/sections/TableLookup';
-import { palette, spacing, fontSizes } from '../../theme';
+import { useTheme } from '../../context/ThemeContext';
+import { spacing, fontSizes } from '../../theme';
 
 export default function TableLookupScreen() {
+  const theme = useTheme();
   return (
-    <View style={styles.flex}>
+    <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} hitSlop={12}>
-          <Text style={styles.back}>‹ Back</Text>
+          <Text style={[styles.back, { color: theme.colors.ink }]}>‹ Back</Text>
         </Pressable>
-        <Text style={styles.title}>Find My Table</Text>
+        <Text style={[styles.title, { color: theme.colors.ink, fontFamily: theme.fontFamily }]}>Find My Table</Text>
         <View style={styles.spacer} />
       </View>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.intro}>Enter your name exactly as you RSVP&apos;d to find your seat.</Text>
+        <Text style={[styles.intro, { color: theme.colors.inkMuted }]}>
+          Enter your name exactly as you RSVP&apos;d to find your seat.
+        </Text>
         <TableLookup />
       </ScrollView>
     </View>
@@ -25,7 +29,6 @@ export default function TableLookupScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: palette.background,
   },
   header: {
     flexDirection: 'row',
@@ -37,12 +40,10 @@ const styles = StyleSheet.create({
   },
   back: {
     fontSize: fontSizes.md,
-    color: palette.ink,
   },
   title: {
     fontSize: fontSizes.lg,
     fontWeight: '700',
-    color: palette.ink,
   },
   spacer: {
     width: 48,
@@ -52,7 +53,6 @@ const styles = StyleSheet.create({
   },
   intro: {
     fontSize: fontSizes.sm,
-    color: palette.inkMuted,
     textAlign: 'center',
     paddingHorizontal: spacing.lg,
     marginBottom: spacing.lg,

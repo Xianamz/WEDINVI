@@ -7,15 +7,19 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { palette, radii, spacing, fontSizes } from '../../theme';
+import { useTheme } from '../../context/ThemeContext';
+import { radii, spacing, fontSizes } from '../../theme';
 import { submitRsvp } from '../../lib/rsvp';
 import { subscribeToGuestList, isNameOnGuestList } from '../../lib/guestList';
+import { consumePendingGuest } from '../../lib/pendingGuest';
 import type { GuestListEntry } from '../../types/wedding';
 
 export default function RsvpForm() {
+  const theme = useTheme();
   const [guestList, setGuestList] = useState<GuestListEntry[]>([]);
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
+  const [pendingGuest] = useState(() => consumePendingGuest());
+  const [firstName, setFirstName] = useState(pendingGuest?.firstName ?? '');
+  const [lastName, setLastName] = useState(pendingGuest?.lastName ?? '');
   const [email, setEmail] = useState('');
   const [attending, setAttending] = useState<boolean | null>(null);
   const [guestCount, setGuestCount] = useState('1');
@@ -62,8 +66,10 @@ export default function RsvpForm() {
   if (submitted) {
     return (
       <View style={styles.confirmation}>
-        <Text style={styles.confirmationTitle}>Thank you!</Text>
-        <Text style={styles.confirmationBody}>
+        <Text style={[styles.confirmationTitle, { color: theme.colors.ink, fontFamily: theme.fontFamily }]}>
+          Thank you!
+        </Text>
+        <Text style={[styles.confirmationBody, { color: theme.colors.inkMuted }]}>
           {attending
             ? "Your RSVP has been recorded. We can't wait to celebrate with you!"
             : "Your RSVP has been recorded. You'll be missed!"}
@@ -72,49 +78,62 @@ export default function RsvpForm() {
     );
   }
 
+  const inputStyle = [
+    styles.input,
+    { borderColor: theme.colors.border, color: theme.colors.ink, backgroundColor: theme.colors.surface },
+  ];
+
   return (
     <View style={styles.form}>
       <View style={styles.row}>
         <TextInput
-          style={[styles.input, styles.half]}
+          style={[...inputStyle, styles.half]}
           placeholder="First name"
-          placeholderTextColor={palette.inkMuted}
+          placeholderTextColor={theme.colors.inkMuted}
           value={firstName}
           onChangeText={setFirstName}
         />
         <TextInput
-          style={[styles.input, styles.half]}
+          style={[...inputStyle, styles.half]}
           placeholder="Last name"
-          placeholderTextColor={palette.inkMuted}
+          placeholderTextColor={theme.colors.inkMuted}
           value={lastName}
           onChangeText={setLastName}
         />
       </View>
       <TextInput
-        style={styles.input}
+        style={inputStyle}
         placeholder="Email (optional)"
-        placeholderTextColor={palette.inkMuted}
+        placeholderTextColor={theme.colors.inkMuted}
         keyboardType="email-address"
         autoCapitalize="none"
         value={email}
         onChangeText={setEmail}
       />
 
-      <Text style={styles.label}>Will you be attending?</Text>
+      <Text style={[styles.label, { color: theme.colors.inkMuted }]}>Will you be attending?</Text>
       <View style={styles.row}>
         <Pressable
-          style={[styles.choice, attending === true && styles.choiceSelected]}
+          style={[
+            styles.choice,
+            { borderColor: theme.colors.border },
+            attending === true && { backgroundColor: theme.colors.ink, borderColor: theme.colors.ink },
+          ]}
           onPress={() => setAttending(true)}
         >
-          <Text style={[styles.choiceText, attending === true && styles.choiceTextSelected]}>
+          <Text style={[styles.choiceText, { color: attending === true ? theme.colors.surface : theme.colors.ink }]}>
             Joyfully Accept
           </Text>
         </Pressable>
         <Pressable
-          style={[styles.choice, attending === false && styles.choiceSelected]}
+          style={[
+            styles.choice,
+            { borderColor: theme.colors.border },
+            attending === false && { backgroundColor: theme.colors.ink, borderColor: theme.colors.ink },
+          ]}
           onPress={() => setAttending(false)}
         >
-          <Text style={[styles.choiceText, attending === false && styles.choiceTextSelected]}>
+          <Text style={[styles.choiceText, { color: attending === false ? theme.colors.surface : theme.colors.ink }]}>
             Regretfully Decline
           </Text>
         </Pressable>
@@ -122,30 +141,29 @@ export default function RsvpForm() {
 
       {attending && (
         <>
-          <Text style={styles.label}>Number of guests (including you)</Text>
-          <TextInput
-            style={styles.input}
-            keyboardType="number-pad"
-            value={guestCount}
-            onChangeText={setGuestCount}
-          />
+          <Text style={[styles.label, { color: theme.colors.inkMuted }]}>Number of guests (including you)</Text>
+          <TextInput style={inputStyle} keyboardType="number-pad" value={guestCount} onChangeText={setGuestCount} />
         </>
       )}
 
       <TextInput
-        style={[styles.input, styles.multiline]}
+        style={[...inputStyle, styles.multiline]}
         placeholder="Leave a message for the couple (optional)"
-        placeholderTextColor={palette.inkMuted}
+        placeholderTextColor={theme.colors.inkMuted}
         multiline
         numberOfLines={4}
         value={message}
         onChangeText={setMessage}
       />
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text style={[styles.error, { color: theme.colors.danger }]}>{error}</Text> : null}
 
-      <Pressable style={styles.submit} onPress={handleSubmit} disabled={submitting}>
-        {submitting ? <ActivityIndicator color={palette.surface} /> : <Text style={styles.submitText}>Send RSVP</Text>}
+      <Pressable style={[styles.submit, { backgroundColor: theme.colors.ink }]} onPress={handleSubmit} disabled={submitting}>
+        {submitting ? (
+          <ActivityIndicator color={theme.colors.surface} />
+        ) : (
+          <Text style={[styles.submitText, { color: theme.colors.surface }]}>Send RSVP</Text>
+        )}
       </Pressable>
     </View>
   );
@@ -165,13 +183,10 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: palette.border,
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     fontSize: fontSizes.md,
-    color: palette.ink,
-    backgroundColor: palette.surface,
   },
   multiline: {
     minHeight: 90,
@@ -179,7 +194,6 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: fontSizes.sm,
-    color: palette.inkMuted,
     marginTop: spacing.sm,
   },
   choice: {
@@ -187,34 +201,22 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: palette.border,
     alignItems: 'center',
-  },
-  choiceSelected: {
-    backgroundColor: palette.ink,
-    borderColor: palette.ink,
   },
   choiceText: {
     fontSize: fontSizes.sm,
-    color: palette.ink,
     fontWeight: '600',
   },
-  choiceTextSelected: {
-    color: palette.surface,
-  },
   error: {
-    color: palette.danger,
     fontSize: fontSizes.sm,
   },
   submit: {
     marginTop: spacing.md,
-    backgroundColor: palette.ink,
     borderRadius: radii.pill,
     paddingVertical: spacing.md,
     alignItems: 'center',
   },
   submitText: {
-    color: palette.surface,
     fontSize: fontSizes.md,
     fontWeight: '700',
   },
@@ -226,12 +228,10 @@ const styles = StyleSheet.create({
   confirmationTitle: {
     fontSize: fontSizes.xl,
     fontWeight: '700',
-    color: palette.ink,
     marginBottom: spacing.sm,
   },
   confirmationBody: {
     fontSize: fontSizes.md,
-    color: palette.inkMuted,
     textAlign: 'center',
   },
 });

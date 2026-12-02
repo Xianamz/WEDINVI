@@ -3,7 +3,8 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
-import { palette, radii, spacing, fontSizes } from '../../theme';
+import { useTheme } from '../../context/ThemeContext';
+import { radii, spacing, fontSizes } from '../../theme';
 import { uploadMediaFile, type MediaFolder } from '../../lib/media';
 
 interface MediaPickerProps {
@@ -15,6 +16,7 @@ interface MediaPickerProps {
 }
 
 export default function MediaPicker({ label, kind, folder, currentUrl, onUploaded }: MediaPickerProps) {
+  const theme = useTheme();
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
@@ -55,21 +57,23 @@ export default function MediaPicker({ label, kind, folder, currentUrl, onUploade
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, { color: theme.colors.ink }]}>{label}</Text>
       {kind === 'image' && currentUrl ? (
         <Image source={{ uri: currentUrl }} style={styles.preview} contentFit="cover" />
       ) : null}
-      {kind !== 'image' && currentUrl ? <Text style={styles.currentUrl}>{currentUrl}</Text> : null}
+      {kind !== 'image' && currentUrl ? (
+        <Text style={[styles.currentUrl, { color: theme.colors.inkMuted }]}>{currentUrl}</Text>
+      ) : null}
 
-      <Pressable style={styles.button} onPress={pickAndUpload} disabled={uploading}>
+      <Pressable style={[styles.button, { backgroundColor: theme.colors.ink }]} onPress={pickAndUpload} disabled={uploading}>
         {uploading ? (
-          <ActivityIndicator color={palette.surface} />
+          <ActivityIndicator color={theme.colors.surface} />
         ) : (
-          <Text style={styles.buttonText}>{currentUrl ? 'Replace' : 'Upload'}</Text>
+          <Text style={[styles.buttonText, { color: theme.colors.surface }]}>{currentUrl ? 'Replace' : 'Upload'}</Text>
         )}
       </Pressable>
-      {uploading && <Text style={styles.progress}>{Math.round(progress * 100)}%</Text>}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {uploading && <Text style={[styles.progress, { color: theme.colors.inkMuted }]}>{Math.round(progress * 100)}%</Text>}
+      {error ? <Text style={[styles.error, { color: theme.colors.danger }]}>{error}</Text> : null}
     </View>
   );
 }
@@ -81,7 +85,6 @@ const styles = StyleSheet.create({
   label: {
     fontSize: fontSizes.sm,
     fontWeight: '600',
-    color: palette.ink,
     marginBottom: spacing.xs,
   },
   preview: {
@@ -92,29 +95,24 @@ const styles = StyleSheet.create({
   },
   currentUrl: {
     fontSize: fontSizes.xs,
-    color: palette.inkMuted,
     marginBottom: spacing.xs,
   },
   button: {
     alignSelf: 'flex-start',
-    backgroundColor: palette.ink,
     borderRadius: radii.pill,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.lg,
   },
   buttonText: {
-    color: palette.surface,
     fontWeight: '600',
     fontSize: fontSizes.sm,
   },
   progress: {
     marginTop: spacing.xs,
     fontSize: fontSizes.xs,
-    color: palette.inkMuted,
   },
   error: {
     marginTop: spacing.xs,
     fontSize: fontSizes.xs,
-    color: palette.danger,
   },
 });

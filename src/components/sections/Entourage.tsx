@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { palette, spacing, fontSizes } from '../../theme';
+import { useTheme } from '../../context/ThemeContext';
+import { spacing, fontSizes } from '../../theme';
 import type { EntourageInfo } from '../../types/wedding';
 
 interface EntourageGroupProps {
@@ -9,12 +10,13 @@ interface EntourageGroupProps {
 }
 
 function EntourageGroup({ title, names }: EntourageGroupProps) {
+  const theme = useTheme();
   if (names.length === 0) return null;
   return (
     <View style={styles.group}>
-      <Text style={styles.groupTitle}>{title}</Text>
+      <Text style={[styles.groupTitle, { color: theme.colors.ink }]}>{title}</Text>
       {names.map((name) => (
-        <Text key={name} style={styles.name}>
+        <Text key={name} style={[styles.name, { color: theme.colors.inkMuted }]}>
           {name}
         </Text>
       ))}
@@ -52,14 +54,12 @@ const styles = StyleSheet.create({
   groupTitle: {
     fontSize: fontSizes.sm,
     fontWeight: '700',
-    color: palette.ink,
     textTransform: 'uppercase',
     letterSpacing: 1,
     marginBottom: spacing.xs,
   },
   name: {
     fontSize: fontSizes.sm,
-    color: palette.inkMuted,
     textAlign: 'center',
   },
 });

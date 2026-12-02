@@ -9,10 +9,11 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { useWeddingConfig } from '../../context/WeddingConfigContext';
+import { useTheme } from '../../context/ThemeContext';
 import { updateWeddingConfig } from '../../lib/weddingConfig';
 import FormField from '../../components/admin/FormField';
 import StringListEditor from '../../components/admin/StringListEditor';
-import { palette, radii, spacing, fontSizes } from '../../theme';
+import { radii, spacing, fontSizes } from '../../theme';
 import type { WeddingConfig, FaqItem } from '../../types/wedding';
 
 function toDateInputValue(iso: string): string {
@@ -23,6 +24,7 @@ function toDateInputValue(iso: string): string {
 
 export default function EditDetailsScreen() {
   const { config, loading } = useWeddingConfig();
+  const theme = useTheme();
   const [draft, setDraft] = useState<WeddingConfig>(config);
   const [dateInput, setDateInput] = useState(toDateInputValue(config.weddingDateISO));
   const [saving, setSaving] = useState(false);
@@ -65,21 +67,23 @@ export default function EditDetailsScreen() {
   const addFaq = () => update('faqs', [...draft.faqs, { question: '', answer: '' }]);
 
   return (
-    <View style={styles.flex}>
+    <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} hitSlop={12}>
-          <Text style={styles.back}>‹ Back</Text>
+          <Text style={[styles.back, { color: theme.colors.ink }]}>‹ Back</Text>
         </Pressable>
-        <Text style={styles.title}>Edit Details</Text>
+        <Text style={[styles.title, { color: theme.colors.ink }]}>Edit Details</Text>
         <Pressable onPress={handleSave} disabled={saving}>
-          <Text style={styles.save}>{saving ? 'Saving…' : 'Save'}</Text>
+          <Text style={[styles.save, { color: theme.colors.ink }]}>{saving ? 'Saving…' : 'Save'}</Text>
         </Pressable>
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        {saved && <Text style={styles.savedBanner}>Saved!</Text>}
+        {saved && (
+          <Text style={[styles.savedBanner, { color: theme.colors.ink }]}>Saved!</Text>
+        )}
 
-        <Text style={styles.sectionHeading}>Basics</Text>
+        <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>Basics</Text>
         <FormField label="Couple Names" value={draft.coupleNames} onChangeText={(v) => update('coupleNames', v)} />
         <FormField
           label="Wedding Date (YYYY-MM-DD)"
@@ -95,9 +99,8 @@ export default function EditDetailsScreen() {
           onChangeText={(v) => update('scriptureVerse', v)}
           multiline
         />
-        <FormField label="Accent Color (hex)" value={draft.accentColor} onChangeText={(v) => update('accentColor', v)} />
 
-        <Text style={styles.sectionHeading}>Ceremony Venue</Text>
+        <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>Ceremony Venue</Text>
         <FormField
           label="Name"
           value={draft.ceremonyVenue.name}
@@ -114,7 +117,7 @@ export default function EditDetailsScreen() {
           onChangeText={(v) => update('ceremonyVenue', { ...draft.ceremonyVenue, time: v })}
         />
 
-        <Text style={styles.sectionHeading}>Reception Venue</Text>
+        <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>Reception Venue</Text>
         <FormField
           label="Name"
           value={draft.receptionVenue.name}
@@ -131,7 +134,7 @@ export default function EditDetailsScreen() {
           onChangeText={(v) => update('receptionVenue', { ...draft.receptionVenue, time: v })}
         />
 
-        <Text style={styles.sectionHeading}>Dress Code</Text>
+        <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>Dress Code</Text>
         <FormField
           label="Description"
           value={draft.dressCode.description}
@@ -145,7 +148,7 @@ export default function EditDetailsScreen() {
           placeholder="#B5654A"
         />
 
-        <Text style={styles.sectionHeading}>Entourage</Text>
+        <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>Entourage</Text>
         <FormField
           label="Best Man"
           value={draft.entourage.bestMan}
@@ -207,37 +210,44 @@ export default function EditDetailsScreen() {
           onChange={(v) => update('entourage', { ...draft.entourage, cordSponsors: v })}
         />
 
-        <Text style={styles.sectionHeading}>Gift Note</Text>
+        <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>Gift Note</Text>
         <FormField label="Message" value={draft.giftNote} onChangeText={(v) => update('giftNote', v)} multiline />
 
-        <Text style={styles.sectionHeading}>Reminders</Text>
+        <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>Reminders</Text>
         <StringListEditor label="Reminders" values={draft.reminders} onChange={(v) => update('reminders', v)} />
 
-        <Text style={styles.sectionHeading}>FAQs</Text>
+        <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>FAQs</Text>
         {draft.faqs.map((faq, index) => (
-          <View key={index} style={styles.faqCard}>
+          <View
+            key={index}
+            style={[styles.faqCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
+          >
             <TextInput
-              style={styles.faqInput}
+              style={[styles.faqInput, { color: theme.colors.ink, borderBottomColor: theme.colors.border }]}
               placeholder="Question"
-              placeholderTextColor={palette.inkMuted}
+              placeholderTextColor={theme.colors.inkMuted}
               value={faq.question}
               onChangeText={(v) => updateFaq(index, 'question', v)}
             />
             <TextInput
-              style={[styles.faqInput, styles.faqAnswer]}
+              style={[
+                styles.faqInput,
+                styles.faqAnswer,
+                { color: theme.colors.ink, borderBottomColor: theme.colors.border },
+              ]}
               placeholder="Answer"
-              placeholderTextColor={palette.inkMuted}
+              placeholderTextColor={theme.colors.inkMuted}
               multiline
               value={faq.answer}
               onChangeText={(v) => updateFaq(index, 'answer', v)}
             />
             <Pressable onPress={() => removeFaq(index)}>
-              <Text style={styles.removeFaq}>Remove FAQ</Text>
+              <Text style={[styles.removeFaq, { color: theme.colors.danger }]}>Remove FAQ</Text>
             </Pressable>
           </View>
         ))}
         <Pressable style={styles.addFaqButton} onPress={addFaq}>
-          <Text style={styles.addFaqButtonText}>+ Add FAQ</Text>
+          <Text style={[styles.addFaqButtonText, { color: theme.colors.ink }]}>+ Add FAQ</Text>
         </Pressable>
       </ScrollView>
     </View>
@@ -247,7 +257,6 @@ export default function EditDetailsScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: palette.background,
   },
   header: {
     flexDirection: 'row',
@@ -259,16 +268,13 @@ const styles = StyleSheet.create({
   },
   back: {
     fontSize: fontSizes.md,
-    color: palette.ink,
   },
   title: {
     fontSize: fontSizes.lg,
     fontWeight: '700',
-    color: palette.ink,
   },
   save: {
     fontSize: fontSizes.md,
-    color: palette.ink,
     fontWeight: '700',
   },
   content: {
@@ -277,7 +283,6 @@ const styles = StyleSheet.create({
   },
   savedBanner: {
     backgroundColor: '#E4EDE3',
-    color: palette.ink,
     textAlign: 'center',
     paddingVertical: spacing.xs,
     borderRadius: radii.sm,
@@ -286,23 +291,18 @@ const styles = StyleSheet.create({
   sectionHeading: {
     fontSize: fontSizes.md,
     fontWeight: '700',
-    color: palette.ink,
     marginTop: spacing.lg,
     marginBottom: spacing.sm,
   },
   faqCard: {
-    backgroundColor: palette.surface,
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: palette.border,
     padding: spacing.md,
     marginBottom: spacing.sm,
   },
   faqInput: {
     fontSize: fontSizes.sm,
-    color: palette.ink,
     borderBottomWidth: 1,
-    borderBottomColor: palette.border,
     paddingVertical: spacing.xs,
     marginBottom: spacing.xs,
   },
@@ -312,7 +312,6 @@ const styles = StyleSheet.create({
   },
   removeFaq: {
     fontSize: fontSizes.xs,
-    color: palette.danger,
     fontWeight: '600',
   },
   addFaqButton: {
@@ -321,7 +320,6 @@ const styles = StyleSheet.create({
   },
   addFaqButtonText: {
     fontSize: fontSizes.sm,
-    color: palette.ink,
     fontWeight: '600',
   },
 });

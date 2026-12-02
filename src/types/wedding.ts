@@ -1,5 +1,30 @@
 export type TransitionStyle = 'fade' | 'slide' | 'none';
 
+export type FontKey =
+  | 'system'
+  | 'playfairDisplay'
+  | 'cormorantGaramond'
+  | 'cinzel'
+  | 'ebGaramond'
+  | 'lora'
+  | 'dancingScript'
+  | 'greatVibes'
+  | 'alexBrush'
+  | 'parisienne'
+  | 'sacramento'
+  | 'montserrat'
+  | 'poppins'
+  | 'raleway'
+  | 'josefinSans'
+  | 'quicksand';
+
+export interface ThemeConfig {
+  primaryColor: string;
+  backgroundColor: string;
+  textColor: string;
+  fontFamily: FontKey;
+}
+
 export interface VenueInfo {
   name: string;
   address: string;
@@ -51,7 +76,7 @@ export interface WeddingConfig {
   location: string;
   hashtag: string;
   scriptureVerse: string;
-  accentColor: string;
+  theme: ThemeConfig;
 
   backgroundImageUrl: string;
   backgroundMusicUrl: string;
@@ -86,4 +111,5 @@ export interface GuestListEntry {
   id: string;
   firstName: string;
   lastName: string;
+  code: string;
 }

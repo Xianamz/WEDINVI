@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { palette, radii, spacing } from '../../theme';
+import { useTheme } from '../../context/ThemeContext';
+import { radii, spacing } from '../../theme';
 
 interface CountdownTimerProps {
   targetDateISO: string;
@@ -18,6 +19,7 @@ function getTimeParts(targetDateISO: string) {
 }
 
 export default function CountdownTimer({ targetDateISO }: CountdownTimerProps) {
+  const theme = useTheme();
   const [parts, setParts] = useState(() => getTimeParts(targetDateISO));
 
   useEffect(() => {
@@ -35,9 +37,14 @@ export default function CountdownTimer({ targetDateISO }: CountdownTimerProps) {
   return (
     <View style={styles.row}>
       {units.map(([label, value]) => (
-        <View key={label} style={styles.box}>
-          <Text style={styles.value}>{String(value).padStart(2, '0')}</Text>
-          <Text style={styles.label}>{label}</Text>
+        <View
+          key={label}
+          style={[styles.box, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
+        >
+          <Text style={[styles.value, { color: theme.colors.ink, fontFamily: theme.fontFamily }]}>
+            {String(value).padStart(2, '0')}
+          </Text>
+          <Text style={[styles.label, { color: theme.colors.inkMuted }]}>{label}</Text>
         </View>
       ))}
     </View>
@@ -51,10 +58,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   box: {
-    backgroundColor: palette.surface,
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: palette.border,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     alignItems: 'center',
@@ -63,11 +68,9 @@ const styles = StyleSheet.create({
   value: {
     fontSize: 24,
     fontWeight: '700',
-    color: palette.ink,
   },
   label: {
     fontSize: 11,
-    color: palette.inkMuted,
     marginTop: 2,
     textTransform: 'uppercase',
     letterSpacing: 1,

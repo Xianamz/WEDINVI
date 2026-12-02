@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { firestore } from '../../lib/firebase';
-import { palette, radii, spacing, fontSizes } from '../../theme';
+import { useTheme } from '../../context/ThemeContext';
+import { radii, spacing, fontSizes } from '../../theme';
 
 type LookupState = { status: 'idle' } | { status: 'loading' } | { status: 'found'; table: string } | { status: 'not-found' };
 
 export default function TableLookup() {
+  const theme = useTheme();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [state, setState] = useState<LookupState>({ status: 'idle' });
@@ -32,34 +34,41 @@ export default function TableLookup() {
     }
   };
 
+  const inputStyle = [
+    styles.input,
+    { borderColor: theme.colors.border, color: theme.colors.ink, backgroundColor: theme.colors.surface },
+  ];
+
   return (
     <View style={styles.container}>
       <View style={styles.row}>
         <TextInput
-          style={[styles.input, styles.half]}
+          style={[...inputStyle, styles.half]}
           placeholder="First name"
-          placeholderTextColor={palette.inkMuted}
+          placeholderTextColor={theme.colors.inkMuted}
           value={firstName}
           onChangeText={setFirstName}
         />
         <TextInput
-          style={[styles.input, styles.half]}
+          style={[...inputStyle, styles.half]}
           placeholder="Last name"
-          placeholderTextColor={palette.inkMuted}
+          placeholderTextColor={theme.colors.inkMuted}
           value={lastName}
           onChangeText={setLastName}
         />
       </View>
-      <Pressable style={styles.button} onPress={handleSearch}>
-        <Text style={styles.buttonText}>Find My Table</Text>
+      <Pressable style={[styles.button, { backgroundColor: theme.colors.ink }]} onPress={handleSearch}>
+        <Text style={[styles.buttonText, { color: theme.colors.surface }]}>Find My Table</Text>
       </Pressable>
 
-      {state.status === 'loading' && <ActivityIndicator style={styles.result} color={palette.ink} />}
+      {state.status === 'loading' && <ActivityIndicator style={styles.result} color={theme.colors.ink} />}
       {state.status === 'found' && (
-        <Text style={styles.resultFound}>You&apos;re seated at Table {state.table}</Text>
+        <Text style={[styles.resultFound, { color: theme.colors.success }]}>
+          You&apos;re seated at Table {state.table}
+        </Text>
       )}
       {state.status === 'not-found' && (
-        <Text style={styles.resultNotFound}>
+        <Text style={[styles.resultNotFound, { color: theme.colors.danger }]}>
           We couldn&apos;t find a table assignment for that name yet. Please check with the couple.
         </Text>
       )}
@@ -81,22 +90,17 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: palette.border,
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     fontSize: fontSizes.md,
-    color: palette.ink,
-    backgroundColor: palette.surface,
   },
   button: {
-    backgroundColor: palette.ink,
     borderRadius: radii.pill,
     paddingVertical: spacing.md,
     alignItems: 'center',
   },
   buttonText: {
-    color: palette.surface,
     fontSize: fontSizes.md,
     fontWeight: '700',
   },
@@ -107,13 +111,11 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     fontSize: fontSizes.lg,
     fontWeight: '700',
-    color: palette.success,
     textAlign: 'center',
   },
   resultNotFound: {
     marginTop: spacing.md,
     fontSize: fontSizes.sm,
-    color: palette.danger,
     textAlign: 'center',
   },
 });

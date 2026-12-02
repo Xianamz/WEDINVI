@@ -1,18 +1,28 @@
 import React from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { palette, radii, spacing, fontSizes } from '../../theme';
+import { useTheme } from '../../context/ThemeContext';
+import { radii, spacing, fontSizes } from '../../theme';
 
 interface FormFieldProps extends TextInputProps {
   label: string;
 }
 
 export default function FormField({ label, style, ...inputProps }: FormFieldProps) {
+  const theme = useTheme();
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, { color: theme.colors.ink }]}>{label}</Text>
       <TextInput
-        style={[styles.input, style]}
-        placeholderTextColor={palette.inkMuted}
+        style={[
+          styles.input,
+          {
+            borderColor: theme.colors.border,
+            color: theme.colors.ink,
+            backgroundColor: theme.colors.surface,
+          },
+          style,
+        ]}
+        placeholderTextColor={theme.colors.inkMuted}
         {...inputProps}
       />
     </View>
@@ -26,17 +36,13 @@ const styles = StyleSheet.create({
   label: {
     fontSize: fontSizes.sm,
     fontWeight: '600',
-    color: palette.ink,
     marginBottom: spacing.xs,
   },
   input: {
     borderWidth: 1,
-    borderColor: palette.border,
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     fontSize: fontSizes.md,
-    color: palette.ink,
-    backgroundColor: palette.surface,
   },
 });

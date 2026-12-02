@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { palette, radii, spacing, fontSizes } from '../../theme';
+import { useTheme } from '../../context/ThemeContext';
+import { radii, spacing, fontSizes } from '../../theme';
 import { setRsvpTableNumber } from '../../lib/rsvp';
 import type { RsvpResponse } from '../../types/wedding';
 
 export default function ResponseRow({ response }: { response: RsvpResponse }) {
+  const theme = useTheme();
   const [table, setTable] = useState(response.tableNumber);
   const [saving, setSaving] = useState(false);
 
@@ -18,29 +20,35 @@ export default function ResponseRow({ response }: { response: RsvpResponse }) {
   };
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
       <View style={styles.headerRow}>
-        <Text style={styles.name}>
+        <Text style={[styles.name, { color: theme.colors.ink }]}>
           {response.firstName} {response.lastName}
         </Text>
         <View style={[styles.badge, response.attending ? styles.badgeYes : styles.badgeNo]}>
-          <Text style={styles.badgeText}>{response.attending ? 'Attending' : 'Declined'}</Text>
+          <Text style={[styles.badgeText, { color: theme.colors.ink }]}>
+            {response.attending ? 'Attending' : 'Declined'}
+          </Text>
         </View>
       </View>
-      {response.email ? <Text style={styles.detail}>{response.email}</Text> : null}
-      {response.attending ? <Text style={styles.detail}>Guests: {response.guestCount}</Text> : null}
-      {response.message ? <Text style={styles.message}>&quot;{response.message}&quot;</Text> : null}
+      {response.email ? <Text style={[styles.detail, { color: theme.colors.inkMuted }]}>{response.email}</Text> : null}
+      {response.attending ? (
+        <Text style={[styles.detail, { color: theme.colors.inkMuted }]}>Guests: {response.guestCount}</Text>
+      ) : null}
+      {response.message ? (
+        <Text style={[styles.message, { color: theme.colors.ink }]}>&quot;{response.message}&quot;</Text>
+      ) : null}
 
       <View style={styles.tableRow}>
         <TextInput
-          style={styles.tableInput}
+          style={[styles.tableInput, { borderColor: theme.colors.border, color: theme.colors.ink }]}
           placeholder="Table #"
-          placeholderTextColor={palette.inkMuted}
+          placeholderTextColor={theme.colors.inkMuted}
           value={table}
           onChangeText={setTable}
         />
-        <Pressable style={styles.saveButton} onPress={saveTable} disabled={saving}>
-          <Text style={styles.saveButtonText}>{saving ? 'Saving...' : 'Save'}</Text>
+        <Pressable style={[styles.saveButton, { backgroundColor: theme.colors.ink }]} onPress={saveTable} disabled={saving}>
+          <Text style={[styles.saveButtonText, { color: theme.colors.surface }]}>{saving ? 'Saving...' : 'Save'}</Text>
         </Pressable>
       </View>
     </View>
@@ -49,10 +57,8 @@ export default function ResponseRow({ response }: { response: RsvpResponse }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: palette.surface,
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: palette.border,
     padding: spacing.md,
     marginBottom: spacing.sm,
   },
@@ -64,7 +70,6 @@ const styles = StyleSheet.create({
   name: {
     fontSize: fontSizes.md,
     fontWeight: '700',
-    color: palette.ink,
   },
   badge: {
     paddingHorizontal: spacing.sm,
@@ -80,16 +85,13 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: fontSizes.xs,
     fontWeight: '600',
-    color: palette.ink,
   },
   detail: {
     fontSize: fontSizes.sm,
-    color: palette.inkMuted,
     marginTop: 2,
   },
   message: {
     fontSize: fontSizes.sm,
-    color: palette.ink,
     fontStyle: 'italic',
     marginTop: spacing.xs,
   },
@@ -101,21 +103,17 @@ const styles = StyleSheet.create({
   tableInput: {
     flex: 1,
     borderWidth: 1,
-    borderColor: palette.border,
     borderRadius: radii.sm,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     fontSize: fontSizes.sm,
-    color: palette.ink,
   },
   saveButton: {
-    backgroundColor: palette.ink,
     borderRadius: radii.sm,
     paddingHorizontal: spacing.md,
     justifyContent: 'center',
   },
   saveButtonText: {
-    color: palette.surface,
     fontWeight: '600',
     fontSize: fontSizes.sm,
   },

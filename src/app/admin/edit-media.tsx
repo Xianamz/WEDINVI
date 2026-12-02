@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useWeddingConfig } from '../../context/WeddingConfigContext';
+import { useTheme } from '../../context/ThemeContext';
 import { updateWeddingConfig } from '../../lib/weddingConfig';
 import MediaPicker from '../../components/admin/MediaPicker';
 import MediaListPicker from '../../components/admin/MediaListPicker';
 import FormField from '../../components/admin/FormField';
-import { palette, radii, spacing, fontSizes } from '../../theme';
-import type { SectionKey, TransitionStyle, WeddingConfig } from '../../types/wedding';
+import { FONT_OPTIONS } from '../../constants/fonts';
+import { radii, spacing, fontSizes } from '../../theme';
+import type { SectionKey, TransitionStyle, WeddingConfig, FontKey } from '../../types/wedding';
 
 const SECTION_LABELS: [SectionKey, string][] = [
   ['hero', 'Hero'],
@@ -25,8 +27,28 @@ const SECTION_LABELS: [SectionKey, string][] = [
 
 const TRANSITIONS: TransitionStyle[] = ['fade', 'slide', 'none'];
 
+function ColorField({
+  label,
+  value,
+  onChangeText,
+}: {
+  label: string;
+  value: string;
+  onChangeText: (v: string) => void;
+}) {
+  return (
+    <View style={styles.colorRow}>
+      <View style={styles.colorFieldInput}>
+        <FormField label={label} value={value} onChangeText={onChangeText} placeholder="#RRGGBB" autoCapitalize="none" />
+      </View>
+      <View style={[styles.swatch, { backgroundColor: /^#[0-9a-fA-F]{3,8}$/.test(value) ? value : 'transparent' }]} />
+    </View>
+  );
+}
+
 export default function EditMediaScreen() {
   const { config, loading } = useWeddingConfig();
+  const theme = useTheme();
   const [draft, setDraft] = useState<WeddingConfig>(config);
   const [videoUrlInput, setVideoUrlInput] = useState(config.storyVideoUrl);
   const [saving, setSaving] = useState(false);
@@ -47,6 +69,10 @@ export default function EditMediaScreen() {
     setSaved(false);
   };
 
+  const updateTheme = <K extends keyof WeddingConfig['theme']>(key: K, value: WeddingConfig['theme'][K]) => {
+    update('theme', { ...draft.theme, [key]: value });
+  };
+
   const setTransition = (section: SectionKey, style: TransitionStyle) => {
     update('sectionTransitions', { ...draft.sectionTransitions, [section]: style });
   };
@@ -62,21 +88,65 @@ export default function EditMediaScreen() {
   };
 
   return (
-    <View style={styles.flex}>
+    <View style={[styles.flex, { backgroundColor: theme.colors.background }]}>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} hitSlop={12}>
-          <Text style={styles.back}>‹ Back</Text>
+          <Text style={[styles.back, { color: theme.colors.ink }]}>‹ Back</Text>
         </Pressable>
-        <Text style={styles.title}>Edit Media</Text>
+        <Text style={[styles.title, { color: theme.colors.ink }]}>Edit Media</Text>
         <Pressable onPress={handleSave} disabled={saving}>
-          <Text style={styles.save}>{saving ? 'Saving…' : 'Save'}</Text>
+          <Text style={[styles.save, { color: theme.colors.ink }]}>{saving ? 'Saving…' : 'Save'}</Text>
         </Pressable>
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        {saved && <Text style={styles.savedBanner}>Saved!</Text>}
+        {saved && <Text style={[styles.savedBanner, { color: theme.colors.ink }]}>Saved!</Text>}
 
-        <Text style={styles.sectionHeading}>Background & Music</Text>
+        <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>Theme Colors</Text>
+        <ColorField
+          label="Primary Color (buttons & accents)"
+          value={draft.theme.primaryColor}
+          onChangeText={(v) => updateTheme('primaryColor', v)}
+        />
+        <ColorField
+          label="Background Color"
+          value={draft.theme.backgroundColor}
+          onChangeText={(v) => updateTheme('backgroundColor', v)}
+        />
+        <ColorField
+          label="Text Color"
+          value={draft.theme.textColor}
+          onChangeText={(v) => updateTheme('textColor', v)}
+        />
+
+        <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>Font</Text>
+        <View style={styles.fontGrid}>
+          {FONT_OPTIONS.map((option) => {
+            const active = draft.theme.fontFamily === option.key;
+            return (
+              <Pressable
+                key={option.key}
+                style={[
+                  styles.fontChip,
+                  { borderColor: theme.colors.border },
+                  active && { backgroundColor: theme.colors.ink, borderColor: theme.colors.ink },
+                ]}
+                onPress={() => updateTheme('fontFamily', option.key as FontKey)}
+              >
+                <Text
+                  style={[
+                    styles.fontChipText,
+                    { color: active ? theme.colors.surface : theme.colors.ink, fontFamily: option.family },
+                  ]}
+                >
+                  {option.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>Background & Music</Text>
         <MediaPicker
           label="Background Image"
           kind="image"
@@ -92,7 +162,7 @@ export default function EditMediaScreen() {
           onUploaded={(url) => update('backgroundMusicUrl', url)}
         />
 
-        <Text style={styles.sectionHeading}>Photos</Text>
+        <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>Photos</Text>
         <MediaListPicker
           label="Hero / Journey Photos"
           folder="gallery"
@@ -106,7 +176,7 @@ export default function EditMediaScreen() {
           onChange={(urls) => update('galleryPhotos', urls)}
         />
 
-        <Text style={styles.sectionHeading}>Venue Photos</Text>
+        <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>Venue Photos</Text>
         <MediaPicker
           label="Ceremony Venue Photo"
           kind="image"
@@ -122,7 +192,7 @@ export default function EditMediaScreen() {
           onUploaded={(url) => update('receptionVenue', { ...draft.receptionVenue, photoUrl: url })}
         />
 
-        <Text style={styles.sectionHeading}>Love Story Video</Text>
+        <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>Love Story Video</Text>
         <MediaPicker
           label="Upload a Video"
           kind="video"
@@ -141,20 +211,24 @@ export default function EditMediaScreen() {
           autoCapitalize="none"
         />
 
-        <Text style={styles.sectionHeading}>Section Transitions</Text>
+        <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>Section Transitions</Text>
         {SECTION_LABELS.map(([key, label]) => (
           <View key={key} style={styles.transitionRow}>
-            <Text style={styles.transitionLabel}>{label}</Text>
+            <Text style={[styles.transitionLabel, { color: theme.colors.ink }]}>{label}</Text>
             <View style={styles.transitionOptions}>
               {TRANSITIONS.map((style) => {
                 const active = (draft.sectionTransitions[key] ?? 'fade') === style;
                 return (
                   <Pressable
                     key={style}
-                    style={[styles.transitionChip, active && styles.transitionChipActive]}
+                    style={[
+                      styles.transitionChip,
+                      { borderColor: theme.colors.border },
+                      active && { backgroundColor: theme.colors.ink, borderColor: theme.colors.ink },
+                    ]}
                     onPress={() => setTransition(key, style)}
                   >
-                    <Text style={[styles.transitionChipText, active && styles.transitionChipTextActive]}>
+                    <Text style={[styles.transitionChipText, { color: active ? theme.colors.surface : theme.colors.ink }]}>
                       {style}
                     </Text>
                   </Pressable>
@@ -171,7 +245,6 @@ export default function EditMediaScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: palette.background,
   },
   header: {
     flexDirection: 'row',
@@ -183,16 +256,13 @@ const styles = StyleSheet.create({
   },
   back: {
     fontSize: fontSizes.md,
-    color: palette.ink,
   },
   title: {
     fontSize: fontSizes.lg,
     fontWeight: '700',
-    color: palette.ink,
   },
   save: {
     fontSize: fontSizes.md,
-    color: palette.ink,
     fontWeight: '700',
   },
   content: {
@@ -201,7 +271,6 @@ const styles = StyleSheet.create({
   },
   savedBanner: {
     backgroundColor: '#E4EDE3',
-    color: palette.ink,
     textAlign: 'center',
     paddingVertical: spacing.xs,
     borderRadius: radii.sm,
@@ -210,9 +279,39 @@ const styles = StyleSheet.create({
   sectionHeading: {
     fontSize: fontSizes.md,
     fontWeight: '700',
-    color: palette.ink,
     marginTop: spacing.lg,
     marginBottom: spacing.sm,
+  },
+  colorRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: spacing.sm,
+  },
+  colorFieldInput: {
+    flex: 1,
+  },
+  swatch: {
+    width: 40,
+    height: 40,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.1)',
+    marginBottom: spacing.md,
+  },
+  fontGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+    marginBottom: spacing.sm,
+  },
+  fontChip: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+  },
+  fontChipText: {
+    fontSize: fontSizes.sm,
   },
   transitionRow: {
     flexDirection: 'row',
@@ -222,7 +321,6 @@ const styles = StyleSheet.create({
   },
   transitionLabel: {
     fontSize: fontSizes.sm,
-    color: palette.ink,
   },
   transitionOptions: {
     flexDirection: 'row',
@@ -233,18 +331,9 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: palette.border,
-  },
-  transitionChipActive: {
-    backgroundColor: palette.ink,
-    borderColor: palette.ink,
   },
   transitionChipText: {
     fontSize: fontSizes.xs,
-    color: palette.ink,
     textTransform: 'capitalize',
-  },
-  transitionChipTextActive: {
-    color: palette.surface,
   },
 });

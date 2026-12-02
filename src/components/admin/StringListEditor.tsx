@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { palette, radii, spacing, fontSizes } from '../../theme';
+import { useTheme } from '../../context/ThemeContext';
+import { radii, spacing, fontSizes } from '../../theme';
 
 interface StringListEditorProps {
   label: string;
@@ -10,6 +11,7 @@ interface StringListEditorProps {
 }
 
 export default function StringListEditor({ label, values, onChange, placeholder }: StringListEditorProps) {
+  const theme = useTheme();
   const [draft, setDraft] = useState('');
 
   const addItem = () => {
@@ -23,26 +25,29 @@ export default function StringListEditor({ label, values, onChange, placeholder 
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, { color: theme.colors.ink }]}>{label}</Text>
       {values.map((value, index) => (
-        <View key={`${value}-${index}`} style={styles.row}>
-          <Text style={styles.value}>{value}</Text>
+        <View key={`${value}-${index}`} style={[styles.row, { borderBottomColor: theme.colors.border }]}>
+          <Text style={[styles.value, { color: theme.colors.ink }]}>{value}</Text>
           <Pressable onPress={() => removeAt(index)} hitSlop={8}>
-            <Text style={styles.remove}>Remove</Text>
+            <Text style={[styles.remove, { color: theme.colors.danger }]}>Remove</Text>
           </Pressable>
         </View>
       ))}
       <View style={styles.addRow}>
         <TextInput
-          style={styles.input}
+          style={[
+            styles.input,
+            { borderColor: theme.colors.border, color: theme.colors.ink, backgroundColor: theme.colors.surface },
+          ]}
           value={draft}
           onChangeText={setDraft}
           placeholder={placeholder ?? 'Add item'}
-          placeholderTextColor={palette.inkMuted}
+          placeholderTextColor={theme.colors.inkMuted}
           onSubmitEditing={addItem}
         />
-        <Pressable style={styles.addButton} onPress={addItem}>
-          <Text style={styles.addButtonText}>Add</Text>
+        <Pressable style={[styles.addButton, { backgroundColor: theme.colors.ink }]} onPress={addItem}>
+          <Text style={[styles.addButtonText, { color: theme.colors.surface }]}>Add</Text>
         </Pressable>
       </View>
     </View>
@@ -56,7 +61,6 @@ const styles = StyleSheet.create({
   label: {
     fontSize: fontSizes.sm,
     fontWeight: '600',
-    color: palette.ink,
     marginBottom: spacing.xs,
   },
   row: {
@@ -65,17 +69,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.xs,
     borderBottomWidth: 1,
-    borderBottomColor: palette.border,
   },
   value: {
     flex: 1,
     fontSize: fontSizes.sm,
-    color: palette.ink,
     paddingRight: spacing.sm,
   },
   remove: {
     fontSize: fontSizes.xs,
-    color: palette.danger,
     fontWeight: '600',
   },
   addRow: {
@@ -86,22 +87,17 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     borderWidth: 1,
-    borderColor: palette.border,
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     fontSize: fontSizes.sm,
-    color: palette.ink,
-    backgroundColor: palette.surface,
   },
   addButton: {
-    backgroundColor: palette.ink,
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
     justifyContent: 'center',
   },
   addButtonText: {
-    color: palette.surface,
     fontWeight: '600',
   },
 });

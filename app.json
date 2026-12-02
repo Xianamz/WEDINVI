@@ -43,7 +43,9 @@
           "photosPermission": "Allow access to your photo library so the admin can choose background images, gallery photos, and videos."
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-font",
+      "expo-splash-screen"
     ],
     "experiments": {
       "typedRoutes": true
