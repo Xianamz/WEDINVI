@@ -13,29 +13,34 @@ export default function EntryScreen() {
     day: 'numeric',
   });
 
+  const content = (
+    <View style={styles.overlay}>
+      <Text style={styles.flower}>❀</Text>
+      <Text style={styles.names}>{config.coupleNames}</Text>
+      <Text style={styles.date}>{formattedDate}</Text>
+      <Text style={styles.location}>{config.location}</Text>
+
+      <Link href="/invitation" asChild>
+        <Pressable style={styles.button}>
+          <Text style={styles.buttonText}>Enter Invitation</Text>
+        </Pressable>
+      </Link>
+
+      <Link href="/admin/login" asChild>
+        <Pressable style={styles.adminLink}>
+          <Text style={styles.adminLinkText}>Admin</Text>
+        </Pressable>
+      </Link>
+    </View>
+  );
+
+  if (!config.backgroundImageUrl) {
+    return <View style={styles.background}>{content}</View>;
+  }
+
   return (
-    <ImageBackground
-      source={config.backgroundImageUrl ? { uri: config.backgroundImageUrl } : undefined}
-      style={styles.background}
-    >
-      <View style={styles.overlay}>
-        <Text style={styles.flower}>❀</Text>
-        <Text style={styles.names}>{config.coupleNames}</Text>
-        <Text style={styles.date}>{formattedDate}</Text>
-        <Text style={styles.location}>{config.location}</Text>
-
-        <Link href="/invitation" asChild>
-          <Pressable style={styles.button}>
-            <Text style={styles.buttonText}>Enter Invitation</Text>
-          </Pressable>
-        </Link>
-
-        <Link href="/admin/login" asChild>
-          <Pressable style={styles.adminLink}>
-            <Text style={styles.adminLinkText}>Admin</Text>
-          </Pressable>
-        </Link>
-      </View>
+    <ImageBackground source={{ uri: config.backgroundImageUrl }} style={styles.background}>
+      {content}
     </ImageBackground>
   );
 }

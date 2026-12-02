@@ -13,16 +13,24 @@ import Constants from 'expo-constants';
 
 const extra = (Constants.expoConfig?.extra ?? {}) as Record<string, string | undefined>;
 
-const firebaseConfig = {
-  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY ?? extra.firebaseApiKey,
-  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN ?? extra.firebaseAuthDomain,
-  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID ?? extra.firebaseProjectId,
-  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET ?? extra.firebaseStorageBucket,
-  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID ?? extra.firebaseMessagingSenderId,
-  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID ?? extra.firebaseAppId,
-};
+const rawApiKey = process.env.EXPO_PUBLIC_FIREBASE_API_KEY || extra.firebaseApiKey;
+const rawProjectId = process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || extra.firebaseProjectId;
 
-export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
+export const isFirebaseConfigured = Boolean(rawApiKey && rawProjectId);
+
+// Firebase's SDK can throw on `undefined` config fields (vs. a plain string), so when the app
+// hasn't been configured yet (.env not filled in) we fall back to harmless placeholder strings.
+// This keeps app startup crash-free; any actual network calls will just fail silently, which the
+// rest of the app already handles via onSnapshot/catch error callbacks.
+const firebaseConfig = {
+  apiKey: rawApiKey || 'not-configured',
+  authDomain: (process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN || extra.firebaseAuthDomain) ?? 'not-configured',
+  projectId: rawProjectId || 'not-configured',
+  storageBucket: (process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET || extra.firebaseStorageBucket) ?? 'not-configured',
+  messagingSenderId:
+    (process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || extra.firebaseMessagingSenderId) ?? 'not-configured',
+  appId: (process.env.EXPO_PUBLIC_FIREBASE_APP_ID || extra.firebaseAppId) ?? 'not-configured',
+};
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
