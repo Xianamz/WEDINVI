@@ -5,6 +5,9 @@ node_modules/
 
 # Expo
 .expo/
+
+# Firebase CLI cache
+.firebase/
 dist/
 web-build/
 expo-env.d.ts

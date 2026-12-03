@@ -5,6 +5,7 @@ import { subscribeToRsvps } from '../../lib/rsvp';
 import { addGuestListEntry, removeGuestListEntry, subscribeToGuestList } from '../../lib/guestList';
 import ResponseRow from '../../components/admin/ResponseRow';
 import { useTheme } from '../../context/ThemeContext';
+import { SITE_URL } from '../../constants/site';
 import { radii, spacing, fontSizes } from '../../theme';
 import type { GuestListEntry, RsvpResponse } from '../../types/wedding';
 
@@ -51,9 +52,9 @@ export default function ResponsesScreen() {
   };
 
   const shareInviteLink = (entry: GuestListEntry) => {
-    const link = `ourwedding://invite/${entry.code}`;
+    const link = `${SITE_URL}/invite/${entry.code}`;
     Share.share({
-      message: `You're invited to our wedding! Open this link in the app to see your personal invitation: ${link}`,
+      message: `You're invited to our wedding! Open this link to see your personal invitation: ${link}`,
     });
   };
 
@@ -106,8 +107,7 @@ export default function ResponsesScreen() {
         <Text style={[styles.sectionHeading, { color: theme.colors.ink }]}>Guest List & Personalized Links</Text>
         <Text style={[styles.sectionHint, { color: theme.colors.inkMuted }]}>
           Add names to (optionally) require an exact match before RSVP, and to generate a personal invite
-          link per guest. Opening a guest&apos;s link greets them by name and pre-fills their RSVP - note it
-          only works on a phone that already has this app installed.
+          link per guest. Opening a guest&apos;s link greets them by name and pre-fills their RSVP.
         </Text>
         <View style={styles.guestRow}>
           <TextInput
