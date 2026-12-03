@@ -60,6 +60,12 @@
         "projectId": "d742679a-9363-4b12-b2da-870122d8ad70"
       }
     },
-    "owner": "angelosean12"
+    "owner": "angelosean12",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/d742679a-9363-4b12-b2da-870122d8ad70"
+    }
   }
 }
