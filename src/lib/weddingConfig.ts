@@ -1,35 +1,44 @@
-import { doc, getDoc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
-import { firestore } from './firebase';
+import { supabase } from './supabase';
 import { DEFAULT_WEDDING_CONFIG } from '../constants/defaultConfig';
 import type { WeddingConfig } from '../types/wedding';
 
-const CONFIG_DOC = doc(firestore, 'weddingConfig', 'main');
+const TABLE = 'wedding_config';
+const ROW_ID = 1;
+
+async function fetchWeddingConfig(): Promise<WeddingConfig> {
+  const { data, error } = await supabase.from(TABLE).select('data').eq('id', ROW_ID).maybeSingle();
+  if (error || !data) return DEFAULT_WEDDING_CONFIG;
+  return { ...DEFAULT_WEDDING_CONFIG, ...(data.data as Partial<WeddingConfig>) };
+}
 
 export function subscribeToWeddingConfig(
   onChange: (config: WeddingConfig) => void,
   onError?: (error: unknown) => void,
 ) {
-  return onSnapshot(
-    CONFIG_DOC,
-    (snapshot) => {
-      if (snapshot.exists()) {
-        onChange({ ...DEFAULT_WEDDING_CONFIG, ...(snapshot.data() as Partial<WeddingConfig>) });
-      } else {
-        onChange(DEFAULT_WEDDING_CONFIG);
-      }
-    },
-    onError,
-  );
-}
+  let cancelled = false;
 
-export async function ensureWeddingConfigExists(): Promise<void> {
-  const snapshot = await getDoc(CONFIG_DOC);
-  if (!snapshot.exists()) {
-    await setDoc(CONFIG_DOC, DEFAULT_WEDDING_CONFIG);
-  }
+  fetchWeddingConfig()
+    .then((config) => !cancelled && onChange(config))
+    .catch((error) => onError?.(error));
+
+  const channel = supabase
+    .channel('wedding_config_changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: TABLE }, () => {
+      fetchWeddingConfig()
+        .then((config) => !cancelled && onChange(config))
+        .catch((error) => onError?.(error));
+    })
+    .subscribe();
+
+  return () => {
+    cancelled = true;
+    supabase.removeChannel(channel);
+  };
 }
 
 export async function updateWeddingConfig(partial: Partial<WeddingConfig>): Promise<void> {
-  await ensureWeddingConfigExists();
-  await updateDoc(CONFIG_DOC, partial as Record<string, unknown>);
+  const current = await fetchWeddingConfig();
+  const next = { ...current, ...partial };
+  const { error } = await supabase.from(TABLE).upsert({ id: ROW_ID, data: next }, { onConflict: 'id' });
+  if (error) throw error;
 }

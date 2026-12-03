@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { collection, getDocs, query, where } from 'firebase/firestore';
-import { firestore } from '../../lib/firebase';
+import { findRsvpTableNumber } from '../../lib/rsvp';
 import { useTheme } from '../../context/ThemeContext';
 import { radii, spacing, fontSizes } from '../../theme';
 
@@ -17,15 +16,9 @@ export default function TableLookup() {
     if (!firstName.trim() || !lastName.trim()) return;
     setState({ status: 'loading' });
     try {
-      const q = query(
-        collection(firestore, 'rsvps'),
-        where('firstName', '==', firstName.trim()),
-        where('lastName', '==', lastName.trim()),
-      );
-      const snapshot = await getDocs(q);
-      const match = snapshot.docs.find((docSnap) => (docSnap.data().tableNumber ?? '').length > 0);
-      if (match) {
-        setState({ status: 'found', table: match.data().tableNumber as string });
+      const table = await findRsvpTableNumber(firstName.trim(), lastName.trim());
+      if (table) {
+        setState({ status: 'found', table });
       } else {
         setState({ status: 'not-found' });
       }

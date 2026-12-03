@@ -1,8 +1,18 @@
-import { addDoc, collection, deleteDoc, doc, getDocs, onSnapshot, query, where } from 'firebase/firestore';
-import { firestore } from './firebase';
+import { supabase } from './supabase';
 import type { GuestListEntry } from '../types/wedding';
 
-const GUEST_LIST_COLLECTION = collection(firestore, 'guestList');
+const TABLE = 'guest_list';
+
+interface GuestRow {
+  id: string;
+  first_name: string;
+  last_name: string;
+  code: string;
+}
+
+function mapRow(row: GuestRow): GuestListEntry {
+  return { id: row.id, firstName: row.first_name, lastName: row.last_name, code: row.code };
+}
 
 function generateGuestCode(): string {
   return (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).slice(-6).toUpperCase();
@@ -12,27 +22,42 @@ export function subscribeToGuestList(
   onChange: (entries: GuestListEntry[]) => void,
   onError?: (error: unknown) => void,
 ) {
-  return onSnapshot(
-    GUEST_LIST_COLLECTION,
-    (snapshot) => {
-      onChange(
-        snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...(docSnap.data() as Omit<GuestListEntry, 'id'>) })),
-      );
-    },
-    onError,
-  );
+  let cancelled = false;
+
+  const fetchAll = async () => {
+    const { data, error } = await supabase.from(TABLE).select('*');
+    if (error) {
+      onError?.(error);
+      return;
+    }
+    if (!cancelled) onChange((data as GuestRow[]).map(mapRow));
+  };
+
+  fetchAll();
+
+  const channel = supabase
+    .channel('guest_list_changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: TABLE }, fetchAll)
+    .subscribe();
+
+  return () => {
+    cancelled = true;
+    supabase.removeChannel(channel);
+  };
 }
 
 export async function addGuestListEntry(firstName: string, lastName: string): Promise<void> {
-  await addDoc(GUEST_LIST_COLLECTION, {
-    firstName: firstName.trim(),
-    lastName: lastName.trim(),
+  const { error } = await supabase.from(TABLE).insert({
+    first_name: firstName.trim(),
+    last_name: lastName.trim(),
     code: generateGuestCode(),
   });
+  if (error) throw error;
 }
 
 export async function removeGuestListEntry(id: string): Promise<void> {
-  await deleteDoc(doc(firestore, 'guestList', id));
+  const { error } = await supabase.from(TABLE).delete().eq('id', id);
+  if (error) throw error;
 }
 
 export function isNameOnGuestList(
@@ -47,9 +72,11 @@ export function isNameOnGuestList(
 }
 
 export async function findGuestByCode(code: string): Promise<GuestListEntry | null> {
-  const q = query(GUEST_LIST_COLLECTION, where('code', '==', code.trim().toUpperCase()));
-  const snapshot = await getDocs(q);
-  if (snapshot.empty) return null;
-  const docSnap = snapshot.docs[0];
-  return { id: docSnap.id, ...(docSnap.data() as Omit<GuestListEntry, 'id'>) };
+  const { data, error } = await supabase
+    .from(TABLE)
+    .select('*')
+    .eq('code', code.trim().toUpperCase())
+    .maybeSingle();
+  if (error || !data) return null;
+  return mapRow(data as GuestRow);
 }

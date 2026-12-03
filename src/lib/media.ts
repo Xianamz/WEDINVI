@@ -1,11 +1,14 @@
-import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
-import { storage } from './firebase';
+import { supabase } from './supabase';
 
 export type MediaFolder = 'background' | 'gallery' | 'video' | 'music';
 
 export interface UploadOptions {
+  // Supabase's storage client doesn't expose upload progress, so this currently only ever
+  // fires once (0) at the start and is otherwise unused - kept for API compatibility with callers.
   onProgress?: (fraction: number) => void;
 }
+
+const BUCKET = 'media';
 
 function guessExtension(uri: string, fallback: string): string {
   const match = /\.([a-zA-Z0-9]+)(?:\?.*)?$/.exec(uri);
@@ -17,25 +20,21 @@ export async function uploadMediaFile(
   folder: MediaFolder,
   { onProgress }: UploadOptions = {},
 ): Promise<string> {
+  onProgress?.(0);
+
   const response = await fetch(localUri);
   const blob = await response.blob();
 
   const extension = guessExtension(localUri, folder === 'music' ? 'mp3' : folder === 'video' ? 'mp4' : 'jpg');
   const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
-  const storageRef = ref(storage, `media/${folder}/${fileName}`);
+  const path = `${folder}/${fileName}`;
 
-  const task = uploadBytesResumable(storageRef, blob);
-
-  await new Promise<void>((resolve, reject) => {
-    task.on(
-      'state_changed',
-      (snapshot) => {
-        onProgress?.(snapshot.bytesTransferred / snapshot.totalBytes);
-      },
-      reject,
-      () => resolve(),
-    );
+  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, {
+    contentType: blob.type || undefined,
   });
+  if (error) throw error;
 
-  return getDownloadURL(storageRef);
+  onProgress?.(1);
+
+  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }

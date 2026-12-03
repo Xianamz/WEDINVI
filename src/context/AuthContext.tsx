@@ -1,5 +1,5 @@
 import React, { createContext, useContext } from 'react';
-import type { User } from 'firebase/auth';
+import type { User } from '@supabase/supabase-js';
 import { useAuthState } from '../lib/auth';
 
 interface AuthContextValue {

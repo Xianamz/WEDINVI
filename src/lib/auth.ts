@@ -1,32 +1,35 @@
 import { useEffect, useState } from 'react';
-import {
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signOut as firebaseSignOut,
-  type User,
-} from 'firebase/auth';
-import { firebaseAuth } from './firebase';
+import type { User } from '@supabase/supabase-js';
+import { supabase } from './supabase';
 
 export function useAuthState() {
-  const [user, setUser] = useState<User | null>(firebaseAuth.currentUser);
+  const [user, setUser] = useState<User | null>(null);
   const [initializing, setInitializing] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(firebaseAuth, (nextUser) => {
-      setUser(nextUser);
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
       setInitializing(false);
     });
-    return unsubscribe;
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setInitializing(false);
+    });
+
+    return () => listener.subscription.unsubscribe();
   }, []);
 
   return { user, initializing };
 }
 
 export async function signInAdmin(email: string, password: string) {
-  const credential = await signInWithEmailAndPassword(firebaseAuth, email.trim(), password);
-  return credential.user;
+  const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+  if (error) throw error;
+  return data.user;
 }
 
 export async function signOutAdmin() {
-  await firebaseSignOut(firebaseAuth);
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
 }

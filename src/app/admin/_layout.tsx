@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Redirect, Stack, usePathname } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
-import { isFirebaseConfigured } from '../../lib/firebase';
+import { isSupabaseConfigured } from '../../lib/supabase';
 import { spacing, fontSizes } from '../../theme';
 
 function Centered({ children }: { children: React.ReactNode }) {
@@ -17,12 +17,12 @@ export default function AdminLayout() {
   const pathname = usePathname();
   const isLoginRoute = pathname === '/admin/login';
 
-  if (!isFirebaseConfigured) {
+  if (!isSupabaseConfigured) {
     return (
       <Centered>
-        <Text style={[styles.title, { color: theme.colors.ink }]}>Firebase not configured</Text>
+        <Text style={[styles.title, { color: theme.colors.ink }]}>Supabase not configured</Text>
         <Text style={[styles.body, { color: theme.colors.inkMuted }]}>
-          Copy .env.example to .env, fill in your Firebase project&apos;s web config values, and restart
+          Copy .env.example to .env, fill in your Supabase project&apos;s URL and anon key, and restart
           the dev server to enable admin login.
         </Text>
       </Centered>

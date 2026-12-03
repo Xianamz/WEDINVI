@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { DEFAULT_WEDDING_CONFIG } from '../constants/defaultConfig';
 import { subscribeToWeddingConfig } from '../lib/weddingConfig';
-import { isFirebaseConfigured } from '../lib/firebase';
+import { isSupabaseConfigured } from '../lib/supabase';
 import type { WeddingConfig } from '../types/wedding';
 
 interface WeddingConfigContextValue {
@@ -16,10 +16,10 @@ const WeddingConfigContext = createContext<WeddingConfigContextValue>({
 
 export function WeddingConfigProvider({ children }: { children: React.ReactNode }) {
   const [config, setConfig] = useState<WeddingConfig>(DEFAULT_WEDDING_CONFIG);
-  const [loading, setLoading] = useState(isFirebaseConfigured);
+  const [loading, setLoading] = useState(isSupabaseConfigured);
 
   useEffect(() => {
-    if (!isFirebaseConfigured) return;
+    if (!isSupabaseConfigured) return;
     const unsubscribe = subscribeToWeddingConfig(
       (nextConfig) => {
         setConfig(nextConfig);
